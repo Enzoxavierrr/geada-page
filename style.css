@@ -60,6 +60,11 @@ a { color: inherit; }
 .menu a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .menu > * + * { border-top: 1px solid #f6f9f926; }
 
+.legua { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5em 6vw; align-items: end; padding: clamp(80px, 11vw, 190px) var(--m) clamp(64px, 8vw, 130px); }
+.legua h2 { font: 200 clamp(2.5rem, 6vw, 7rem)/1.04 var(--letra); letter-spacing: -.045em; max-width: 8em; }
+.legua p { max-width: 24em; padding-bottom: .7em; }
+.legua img { grid-column: 1 / -1; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 72px); }
+
 .rodape { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1em 6vw; padding: 2em var(--m) 2.4em; background: var(--nevoa); color: var(--taipa); font-size: .9rem; }
 
 @media (max-aspect-ratio: 4/5) {
@@ -68,6 +73,7 @@ a { color: inherit; }
   .foto { object-position: 36% 50%; }
   .lado { gap: 16px; padding: 32px var(--m) 36px; }
   .lado h1 { font-size: min(19vw, 13svh); }
-  .rodape { grid-template-columns: 1fr; }
+  .legua, .rodape { grid-template-columns: 1fr; }
+  .legua img { width: calc(100% + 2 * var(--m)); margin-left: calc(var(--m) * -1); height: 62vw; object-fit: cover; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lado { animation: none; } .menu, .abre i, .topo { transition: none; } }
