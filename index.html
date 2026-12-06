@@ -20,12 +20,14 @@
       <p>Hospedagem de campo em São José dos Ausentes, na serra gaúcha.</p>
     </div>
     <div class="topo">
+      <a class="botao" href="#reserva">Reservar</a>
       <button class="abre" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     </div>
     <nav class="menu" id="menu" popover aria-label="Principal">
       <a href="#inicio">Início</a>
       <a href="#pousada">A pousada</a>
       <a href="#quartos">Quartos</a>
+      <a href="#reserva">Reserva</a>
     </nav>
   </section>
   <section class="legua" id="pousada">
@@ -47,6 +49,7 @@
         <div>
           <p>Cama de casal e janela para o morro.</p>
           <p>R$ 420 por noite</p>
+          <a class="botao" href="#reserva" data-escolher="araucaria">Escolher datas</a>
         </div>
       </details>
       <details name="quarto" data-quarto="taipa">
@@ -54,6 +57,7 @@
         <div>
           <p>Cama de casal, duas de solteiro e varanda.</p>
           <p>R$ 560 por noite</p>
+          <a class="botao" href="#reserva" data-escolher="taipa">Escolher datas</a>
         </div>
       </details>
       <details name="quarto" data-quarto="gralha">
@@ -61,8 +65,45 @@
         <div>
           <p>Cama de casal encostada no vidro.</p>
           <p>R$ 380 por noite</p>
+          <a class="botao" href="#reserva" data-escolher="gralha">Escolher datas</a>
         </div>
       </details>
+    </div>
+  </section>
+
+  <section class="reserva" id="reserva">
+    <h2>Escolha as datas</h2>
+    <div class="calendario">
+      <div class="mes">
+        <h3 id="mes" aria-live="polite"></h3>
+        <button type="button" data-mes="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <button type="button" data-mes="1" aria-label="Próximo mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      </div>
+      <div class="semana" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
+      <div class="dias" id="dias" role="group" aria-labelledby="mes"></div>
+      <p class="apoio">Riscado: ocupado, só como exemplo.</p>
+    </div>
+    <form class="pedido" id="pedido" novalidate>
+      <p class="resumo" id="resumo" aria-live="polite"></p>
+      <div class="dupla">
+        <div class="campo"><label for="quarto">Quarto, por noite</label>
+          <select id="quarto" name="quarto">
+            <option value="araucaria" data-pessoas="2" data-preco="420">Araucária, R$ 420</option>
+            <option value="taipa" data-pessoas="4" data-preco="560">Taipa, R$ 560</option>
+            <option value="gralha" data-pessoas="2" data-preco="380">Gralha, R$ 380</option>
+          </select></div>
+        <div class="campo"><label for="pessoas">Pessoas</label><select id="pessoas" name="pessoas"></select></div>
+      </div>
+      <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="name" aria-describedby="erro-nome"><p class="erro" id="erro-nome"></p></div>
+      <div class="campo"><label for="retorno">WhatsApp ou e-mail</label><input id="retorno" name="retorno" aria-describedby="erro-retorno"><p class="erro" id="erro-retorno"></p></div>
+      <button class="botao" type="submit">Pedir reserva</button>
+      <p class="apoio">Demonstração: nada é enviado nem guardado.</p>
+    </form>
+    <div class="pronto" id="pronto" tabindex="-1" hidden>
+      <h3>Pedido montado</h3>
+      <p id="pronto-texto"></p>
+      <p>A Pousada Geada é fictícia: nada foi enviado e nenhum quarto foi reservado.</p>
+      <button class="botao" type="button" id="outro">Fazer outro pedido</button>
     </div>
   </section>
 
