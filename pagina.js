@@ -10,3 +10,8 @@ addEventListener("scroll", () => {
   topo.classList.toggle("some", y > antes && y > 80 && !menu.matches(":popover-open"));
   antes = y;
 }, { passive: true });
+
+/* ---------- quartos ---------- */
+$$("details[data-quarto]").forEach(d => d.addEventListener("toggle", () => {
+  if (d.open) $$("[data-foto]").forEach(f => { f.classList.toggle("ativa", f.dataset.foto === d.dataset.quarto); });
+}));

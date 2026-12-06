@@ -61,9 +61,27 @@ a { color: inherit; }
 .menu > * + * { border-top: 1px solid #f6f9f926; }
 
 .legua { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5em 6vw; align-items: end; padding: clamp(80px, 11vw, 190px) var(--m) clamp(64px, 8vw, 130px); }
-.legua h2 { font: 200 clamp(2.5rem, 6vw, 7rem)/1.04 var(--letra); letter-spacing: -.045em; max-width: 8em; }
+.legua h2, .quartos h2 { font: 200 clamp(2.5rem, 6vw, 7rem)/1.04 var(--letra); letter-spacing: -.045em; max-width: 8em; }
 .legua p { max-width: 24em; padding-bottom: .7em; }
 .legua img { grid-column: 1 / -1; width: 100%; height: auto; margin-top: clamp(28px, 4vw, 72px); }
+
+.quartos { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
+.fotos { display: grid; position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--nevoa); }
+/* as três fotos ficam empilhadas: a nova aparece por cima da anterior */
+.fotos img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; visibility: hidden; opacity: 0; transition: opacity 0s .6s, visibility 0s .6s; }
+.fotos .ativa { z-index: 1; visibility: visible; opacity: 1; transition: opacity .6s; }
+.lista { align-self: center; padding: clamp(64px, 8vw, 130px) var(--m); }
+.lista h2 { margin-bottom: .55em; }
+details { border-top: 1px solid var(--ceu); interpolate-size: allow-keywords; }
+details:last-child { border-bottom: 1px solid var(--ceu); }
+summary { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 20px 0; font-size: clamp(1.6rem, 2.5vw, 2.6rem); font-weight: 300; line-height: 1.2; letter-spacing: -.03em; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+summary small { flex: none; color: var(--taipa); font-size: .95rem; font-weight: 400; letter-spacing: 0; }
+summary:hover span, details[open] summary span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--capim); }
+details::details-content { height: 0; overflow: clip; transition: height .5s var(--sai), content-visibility .5s allow-discrete; }
+details[open]::details-content { height: auto; }
+details div { display: grid; gap: 8px; justify-items: start; padding-bottom: 28px; }
+details .botao { margin-top: 12px; }
 
 .rodape { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1em 6vw; padding: 2em var(--m) 2.4em; background: var(--nevoa); color: var(--taipa); font-size: .9rem; }
 
@@ -73,7 +91,9 @@ a { color: inherit; }
   .foto { object-position: 36% 50%; }
   .lado { gap: 16px; padding: 32px var(--m) 36px; }
   .lado h1 { font-size: min(19vw, 13svh); }
-  .legua, .rodape { grid-template-columns: 1fr; }
+  .legua, .rodape, .quartos { grid-template-columns: 1fr; }
+  .quartos { min-height: 0; }
+  .fotos { position: static; height: 105vw; }
   .legua img { width: calc(100% + 2 * var(--m)); margin-left: calc(var(--m) * -1); height: 62vw; object-fit: cover; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lado { animation: none; } .menu, .abre i, .topo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lado { animation: none; } .menu, .abre i, .topo, .fotos img, details::details-content { transition: none; } }
