@@ -15,37 +15,44 @@
   const recarga = performance.getEntriesByType("navigation")[0]?.type === "reload", raiz = document.documentElement;
   history.scrollRestoration = "manual";
   if (recarga && location.hash) history.replaceState(null, "", location.pathname + location.search);
-  if (location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  raiz.classList.add("viva");
+  if (location.hash) return;
   raiz.classList.add("carregando");
   setTimeout(() => raiz.classList.remove("carregando"), 8000);
 })();
 </script>
+<script src="rolagem.js" defer onerror="document.documentElement.classList.remove('viva')"></script>
 <script src="pagina.js" defer></script>
 </head>
 <body>
+<div class="topo">
+  <a class="botao" href="#reserva">Reservar</a>
+  <button class="abre" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+</div>
+<nav class="menu" id="menu" popover aria-label="Principal">
+  <a href="#inicio">Início</a>
+  <a href="#pousada">A pousada</a>
+  <a href="#quartos">Quartos</a>
+  <a href="#reserva">Reserva</a>
+  <a href="#contato">Contato</a>
+</nav>
 <main>
-  <section class="abertura" id="inicio">
-    <img class="foto" src="img/morro-900.avif" srcset="img/morro-900.avif 900w, img/morro-1800.avif 1800w" sizes="(max-aspect-ratio: 4/5) max(100vw, 80vh), max(50vw, 120vh)" alt="Morro de capim dourado com araucárias no alto, nos Campos de Cima da Serra" width="1800" height="1538" fetchpriority="high">
-    <div class="lado">
-      <h1>Pousada <span>Geada</span><svg class="escrita" viewBox="0 0 4200 2000" aria-hidden="true"><path transform="translate(0 858.5)" d="M144.5 0V-685H385C550 -685 633 -600 633 -468C633 -335 550 -250 385 -250H150" pathLength="1" style="animation-duration:0.152s;animation-delay:0.200s"/><path transform="translate(653.3 858.5)" d="M307 -507C165 -507 68 -400 68 -260C68 -115 165 -12 307 -12C450 -12 546 -115 546 -260C546 -400 450 -507 300 -507" pathLength="1" style="animation-duration:0.131s;animation-delay:0.321s"/><path transform="translate(1222.6 858.5)" d="M121 -519V-215C121 -80 195 -12 312 -12C450 -12 539 -110 539 -245V-519V0" pathLength="1" style="animation-duration:0.144s;animation-delay:0.426s"/><path transform="translate(1843.8 858.5)" d="M406 -459C370 -490 310 -508 240 -508C130 -508 68 -460 68 -385C68 -290 140 -275 240 -257C345 -238 418 -215 418 -136C418 -55 350 -12 240 -12C150 -12 80 -40 37 -79" pathLength="1" style="animation-duration:0.119s;animation-delay:0.542s"/><path transform="translate(2268.3 858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:0.637s"/><path transform="translate(2801.4 858.5)" d="M546 -260C546 -400 450 -507 307 -507C165 -507 68 -400 68 -260C68 -115 165 -12 307 -12C450 -12 546 -115 546 -260V-742V0" pathLength="1" style="animation-duration:0.197s;animation-delay:0.765s"/><path transform="translate(3429.2 858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:0.923s"/><path transform="translate(0 1858.5)" d="M656 -601C600 -660 520 -690 425 -690C220 -690 73 -545 73 -350C73 -150 220 -12 425 -12C520 -12 600 -40 651 -93V-345" pathLength="1" style="animation-duration:0.148s;animation-delay:1.051s"/><path transform="translate(728.7 1858.5)" d="M66 -268H525C520 -410 430 -507 300 -507C165 -507 68 -400 68 -260C68 -115 165 -12 312 -12C395 -12 460 -40 497 -94" pathLength="1" style="animation-duration:0.146s;animation-delay:1.170s"/><path transform="translate(1260 1858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:1.286s"/><path transform="translate(1793.1 1858.5)" d="M546 -260C546 -400 450 -507 307 -507C165 -507 68 -400 68 -260C68 -115 165 -12 307 -12C450 -12 546 -115 546 -260V-742V0" pathLength="1" style="animation-duration:0.197s;animation-delay:1.414s"/><path transform="translate(2421 1858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:1.572s"/></svg></h1>
-      <p>Hospedagem de campo em São José dos Ausentes, na serra gaúcha.</p>
+  <section class="chegada" id="inicio">
+    <div class="palco">
+      <img class="vista" src="img/campo-1600.avif" srcset="img/campo-1000.avif 1000w, img/campo-1600.avif 1600w, img/campo-2600.avif 2600w" sizes="max(116vw, 150vh)" alt="Morro de capim dourado com araucárias no alto, nos Campos de Cima da Serra" width="2600" height="1733" fetchpriority="high">
+      <div class="conta" aria-hidden="true"><div class="numero"><b><i>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</i></b><span>.</span><b><i>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</i></b><b>0</b><b>0</b><span class="m">m</span></div></div>
+      <img class="morro" src="img/morro-1600.avif" srcset="img/morro-1000.avif 1000w, img/morro-1600.avif 1600w, img/morro-2600.avif 2600w" sizes="max(116vw, 150vh)" alt="" width="2600" height="728" fetchpriority="low">
+      <div class="lado">
+        <h1>Pousada <span>Geada</span><svg class="escrita" viewBox="0 0 4200 2000" aria-hidden="true"><path transform="translate(0 858.5)" d="M144.5 0V-685H385C550 -685 633 -600 633 -468C633 -335 550 -250 385 -250H150" pathLength="1" style="animation-duration:0.152s;animation-delay:0.200s"/><path transform="translate(653.3 858.5)" d="M307 -507C165 -507 68 -400 68 -260C68 -115 165 -12 307 -12C450 -12 546 -115 546 -260C546 -400 450 -507 300 -507" pathLength="1" style="animation-duration:0.131s;animation-delay:0.321s"/><path transform="translate(1222.6 858.5)" d="M121 -519V-215C121 -80 195 -12 312 -12C450 -12 539 -110 539 -245V-519V0" pathLength="1" style="animation-duration:0.144s;animation-delay:0.426s"/><path transform="translate(1843.8 858.5)" d="M406 -459C370 -490 310 -508 240 -508C130 -508 68 -460 68 -385C68 -290 140 -275 240 -257C345 -238 418 -215 418 -136C418 -55 350 -12 240 -12C150 -12 80 -40 37 -79" pathLength="1" style="animation-duration:0.119s;animation-delay:0.542s"/><path transform="translate(2268.3 858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:0.637s"/><path transform="translate(2801.4 858.5)" d="M546 -260C546 -400 450 -507 307 -507C165 -507 68 -400 68 -260C68 -115 165 -12 307 -12C450 -12 546 -115 546 -260V-742V0" pathLength="1" style="animation-duration:0.197s;animation-delay:0.765s"/><path transform="translate(3429.2 858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:0.923s"/><path transform="translate(0 1858.5)" d="M656 -601C600 -660 520 -690 425 -690C220 -690 73 -545 73 -350C73 -150 220 -12 425 -12C520 -12 600 -40 651 -93V-345" pathLength="1" style="animation-duration:0.148s;animation-delay:1.051s"/><path transform="translate(728.7 1858.5)" d="M66 -268H525C520 -410 430 -507 300 -507C165 -507 68 -400 68 -260C68 -115 165 -12 312 -12C395 -12 460 -40 497 -94" pathLength="1" style="animation-duration:0.146s;animation-delay:1.170s"/><path transform="translate(1260 1858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:1.286s"/><path transform="translate(1793.1 1858.5)" d="M546 -260C546 -400 450 -507 307 -507C165 -507 68 -400 68 -260C68 -115 165 -12 307 -12C450 -12 546 -115 546 -260V-742V0" pathLength="1" style="animation-duration:0.197s;animation-delay:1.414s"/><path transform="translate(2421 1858.5)" d="M86 -435C130 -480 200 -507 280 -507C395 -507 457 -445 457 -330V0V-272H245C135 -272 79 -222 79 -143C79 -62 140 -12 250 -12C345 -12 425 -60 457 -150" pathLength="1" style="animation-duration:0.160s;animation-delay:1.572s"/></svg></h1>
+        <p>Hospedagem de campo em São José dos Ausentes, na serra gaúcha.</p>
+      </div>
+      <div class="legua">
+        <h2 class="sobe"><span><b style="--i:0">A</b></span> <span><b style="--i:1">uma</b></span> <span><b style="--i:2">légua</b></span> <span><b style="--i:3">do</b></span> <span><b style="--i:4">asfalto</b></span></h2>
+        <p>Légua é uma medida antiga das estradas brasileiras: 6.600&nbsp;metros. O último trecho até aqui é de chão batido.</p>
+      </div>
     </div>
-    <div class="topo">
-      <a class="botao" href="#reserva">Reservar</a>
-      <button class="abre" type="button" popovertarget="menu" aria-label="Menu"><i></i><i></i><i></i></button>
-    </div>
-    <nav class="menu" id="menu" popover aria-label="Principal">
-      <a href="#inicio">Início</a>
-      <a href="#pousada">A pousada</a>
-      <a href="#quartos">Quartos</a>
-      <a href="#reserva">Reserva</a>
-      <a href="#contato">Contato</a>
-    </nav>
-  </section>
-  <section class="legua" id="pousada">
-    <h2>A uma légua do asfalto</h2>
-    <p>Légua é uma medida antiga das estradas brasileiras: 6.600&nbsp;metros. O último trecho até aqui é de chão batido.</p>
-    <img src="img/araucarias.avif" alt="Araucárias em fila sobre o campo dourado" width="2000" height="786" loading="lazy" fetchpriority="low">
+    <span class="marco" id="pousada"></span>
   </section>
 
   <section class="quartos" id="quartos">
@@ -53,9 +60,10 @@
       <img class="ativa" data-foto="araucaria" src="img/araucaria-800.avif" srcset="img/araucaria-800.avif 800w, img/araucaria-1500.avif 1500w" sizes="(max-aspect-ratio: 4/5) 100vw, max(50vw, 67vh)" alt="Cama de casal em quarto de madeira, com janela inclinada para o campo e a mata" width="1500" height="2250" loading="lazy" fetchpriority="low">
       <img data-foto="taipa" src="img/taipa-800.avif" srcset="img/taipa-800.avif 800w, img/taipa-1500.avif 1500w" sizes="(max-aspect-ratio: 4/5) 100vw, max(50vw, 67vh)" alt="Varanda de madeira com a mesa do café posta e duas cadeiras com pelego" width="1500" height="2202" loading="lazy" fetchpriority="low">
       <img data-foto="gralha" src="img/gralha-800.avif" srcset="img/gralha-800.avif 800w, img/gralha-1500.avif 1500w" sizes="(max-aspect-ratio: 4/5) 100vw, max(50vw, 67vh)" alt="Travesseiros brancos junto ao vidro, com as colinas refletidas" width="1500" height="2250" loading="lazy" fetchpriority="low">
+      <i class="veu"></i>
     </div>
     <div class="lista">
-      <h2>Quartos</h2>
+      <h2 class="sobe"><span><b style="--i:0">Quartos</b></span></h2>
       <details name="quarto" data-quarto="araucaria" open>
         <summary><span>Araucária</span> <small>até 2 pessoas</small></summary>
         <div>
@@ -84,7 +92,7 @@
   </section>
 
   <section class="reserva" id="reserva">
-    <h2>Escolha as datas</h2>
+    <h2 class="sobe"><span><b style="--i:0">Escolha</b></span> <span><b style="--i:1">as</b></span> <span><b style="--i:2">datas</b></span></h2>
     <div class="calendario">
       <div class="mes">
         <h3 id="mes" aria-live="polite"></h3>
@@ -121,7 +129,7 @@
 
   <section class="contato" id="contato">
     <div class="fala">
-      <h2>Fale com a gente</h2>
+      <h2 class="sobe"><span><b style="--i:0">Fale</b></span> <span><b style="--i:1">com</b></span> <span><b style="--i:2">a</b></span> <span><b style="--i:3">gente</b></span></h2>
       <dl>
         <div><dt>WhatsApp</dt><dd>(00) 00000-0000</dd></div>
         <div><dt>E-mail</dt><dd>geada@example.com</dd></div>
@@ -129,7 +137,10 @@
       </dl>
       <p class="apoio">Telefone e e-mail de exemplo.</p>
     </div>
-    <img class="casa" src="img/casa-800.avif" srcset="img/casa-800.avif 800w, img/casa-1500.avif 1500w" sizes="(max-aspect-ratio: 4/5) 100vw, max(50vw, 100vh)" alt="Cabana de madeira de telhado inclinado, no fim de um caminho entre as árvores" width="1500" height="1500" loading="lazy" fetchpriority="low">
+    <div class="fora">
+      <img class="casa" src="img/casa-800.avif" srcset="img/casa-800.avif 800w, img/casa-1500.avif 1500w" sizes="(max-aspect-ratio: 4/5) 100vw, max(50vw, 100vh)" alt="Cabana de madeira de telhado inclinado, no fim de um caminho entre as árvores" width="1500" height="1500" loading="lazy" fetchpriority="low">
+      <i class="veu" data-para="tras"></i>
+    </div>
   </section>
 </main>
 <footer class="rodape">

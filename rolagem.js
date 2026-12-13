@@ -1,0 +1,124 @@
+/* Um relógio só para a página: suaviza a roda do mouse, leva os links até a seção certa
+   e conta a cada cena quanto dela já passou. Parado, ele dorme. */
+(() => {
+  const raiz = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const viva = raiz.classList.contains("viva");
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
+  const fase = (t, a, b) => clamp((t - a) / (b - a)), suave = k => k * k * (3 - 2 * k);
+
+  /* ---------- a cena da légua: a foto da abertura se abre e a pessoa anda pelo morro ---------- */
+  const chegada = $(".chegada"), palco = $(".palco"), lado = $(".lado"), campo = $(".vista"), morro = $(".morro");
+  const conta = $(".conta"), numero = $(".numero"), rodas = $$(".numero i"), legua = $(".legua"), marco = $("#pousada");
+  if (!viva) { marco.removeAttribute("id"); legua.id = "pousada"; }   // sem a cena, o link para no próprio texto
+  const ALTO = .6664, FAIXA = .41962, CORTE = .21875;          // proporção da foto, onde começa o morro e o recorte da abertura
+  let y = 0, vh = 1, max = 0, curso = 1, fora = 0, A, B, fs = 0, emPe = false, tras = -1;
+
+  function medeCena() {
+    const L = palco.clientWidth, H = palco.offsetHeight, l = lado.offsetHeight;
+    emPe = lado.offsetWidth > L * .9; curso = chegada.offsetHeight - H; fora = H - legua.offsetTop;
+    const rl = emPe ? L : L / 2, rh = emPe ? lado.offsetTop : l;
+    const wa = Math.max(rh / ALTO, rl / (1 - CORTE));
+    A = { w: wa, x: -(CORTE * wa + (emPe ? .36 : .38) * ((1 - CORTE) * wa - rl)), y: -.5 * (wa * ALTO - rh) };
+    const wb = Math.max(L * 1.16, H / ALTO); B = { w: wb, sobra: wb - L - 2, y: -(wb * ALTO - H) * .3 };
+    const base = B.y + wb * ALTO * .457;                        // o pé do número fica atrás da copa das araucárias
+    fs = Math.min(L * (emPe ? .236 : .235), (base - 104) / .72);
+    campo.style.width = morro.style.width = wb + "px";
+    numero.style.fontSize = fs + "px"; numero.style.top = base - fs * .8585 + "px";
+    palco.style.setProperty("--lado", H - rh + "px");
+  }
+  function passaCena() {
+    const p = clamp(y / curso); if (p === tras) return; tras = p;
+    const abre = suave(fase(p, 0, .3)), w = mix(A.w, B.w, abre), s = w / B.w;
+    const x = mix(A.x, -B.sobra * suave(fase(p, .14, .86)), abre), t = mix(A.y, B.y, abre);
+    campo.style.transform = `translate(${x}px, ${t}px) scale(${s})`;
+    morro.style.transform = `translate(${x}px, ${t + FAIXA * ALTO * w}px) scale(${s})`;
+    lado.style.transform = abre ? emPe ? `translateY(${abre * 100}%)` : `translateX(${abre * 100}%)` : "";
+    lado.style.visibility = abre === 1 ? "hidden" : "";
+    const nasce = suave(fase(p, .22, .46)), anda = fase(p, .34, .8);
+    cem = Math.round(66 * (1 - (1 - anda) ** 1.5));
+    conta.style.transform = `translateY(${(1 - nasce) * fs * .85}px)`; conta.style.opacity = fase(p, .22, .3);
+    const sobe = suave(fase(p, .7, .9)); legua.style.transform = `translateY(${(1 - sobe) * fora}px)`;
+    legua.classList.toggle("chegou", sobe > .35);
+  }
+
+  /* as rodas do número perseguem a centena inteira: parou de rolar, nenhum algarismo fica pela metade */
+  let cem = 0, visto = 0, posta = -1;
+  function gira(dt) {
+    visto += (cem - visto) * (1 - Math.exp(-dt * 11)); if (Math.abs(cem - visto) < .004) visto = cem;
+    if (visto !== posta) {
+      posta = visto; const mil = Math.floor(visto / 10), c = visto - mil * 10;
+      rodas[0].style.transform = `translateY(${-(mil + fase(c, 9, 10))}em)`; rodas[1].style.transform = `translateY(${-c}em)`;
+    }
+    return visto !== cem;
+  }
+
+  /* ---------- as fotos das outras seções se abrem do mesmo jeito, e os títulos sobem ---------- */
+  const veus = $$(".veu").map(el => ({ el, foto: el.parentElement })), titulos = $$(".sobe:not(.legua .sobe)").map(el => ({ el }));
+  const links = $$(".menu a"), alvos = links.map(a => $(a.hash));
+  const topoDe = el => el.getBoundingClientRect().top + scrollY;
+  function mede() {
+    vh = innerHeight; y = scrollY; max = raiz.scrollHeight - vh;
+    if (viva) { medeCena(); veus.forEach(v => { v.topo = topoDe(v.foto); v.antes = -1; }); titulos.forEach(t => { t.topo = topoDe(t.el); }); }
+    tras = -1; passa();
+  }
+  let aqui = -1;
+  function passa() {
+    if (viva) {
+      passaCena();
+      for (const v of veus) {
+        const k = suave(fase(y + vh - v.topo, vh * (emPe ? .1 : .25), vh * (emPe ? .6 : .96))); if (k === v.antes) continue; v.antes = k;
+        v.el.style.transform = `translate${emPe ? "Y" : "X"}(${k * (!emPe && v.el.dataset.para === "tras" ? -101 : 101)}%)`;
+      }
+      for (const t of titulos) if (!t.foi && y + vh * .86 > t.topo) { t.foi = true; t.el.classList.add("chegou"); }
+    }
+    let i = 0; alvos.forEach((a, n) => { if (a && topos(a) <= y + vh * .4) i = n; });
+    if (i !== aqui) { aqui = i; links.forEach((a, n) => n === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")); }
+  }
+  let guardado = new Map(); const topos = a => { let t = guardado.get(a); if (t === undefined) guardado.set(a, t = topoDe(a)); return t; };
+
+  /* ---------- rolagem ---------- */
+  const MOLA = 8; let rolY = 0, veloc = 0, alvo = 0, posto = 0, desliza = false, voo = null, id = 0, antes = 0;
+  const larga = () => { voo = null; desliza = false; veloc = 0; };
+  const poe = () => { posto = rolY; scrollTo({ top: rolY, behavior: "instant" }); };
+  function quadro(agora) {
+    id = 0; const dt = Math.min(.05, antes ? (agora - antes) / 1000 : 1 / 60); antes = agora;
+    if (voo) {
+      voo.t0 ??= agora; const k = Math.min(1, (agora - voo.t0) / voo.dura), e = k ** 3 * (k * (k * 6 - 15) + 10), a = rolY;
+      rolY = mix(voo.de, voo.ate, e); veloc = (rolY - a) / dt; poe(); if (k === 1) larga();
+    } else if (desliza && Math.abs(scrollY - posto) < 4) {     // mola sem balanço: arranca, acompanha e pousa devagar
+      const falta = rolY - alvo, q = (veloc + MOLA * falta) * dt, solta = Math.exp(-MOLA * dt);
+      rolY = alvo + (falta + q) * solta; veloc = (veloc - MOLA * q) * solta;
+      if (Math.abs(alvo - rolY) < .3 && Math.abs(veloc) < 6) { rolY = alvo; larga(); }
+      poe();
+    } else larga();                                             // barra, teclado ou dedo: manda quem rolou
+    y = scrollY; passa(); const girando = viva && gira(dt);
+    if (voo || desliza || girando) acorda(); else antes = 0;
+  }
+  const acorda = () => { id ||= requestAnimationFrame(quadro); };
+  function voa(el) {
+    const de = scrollY, ate = clamp(topoDe(el), 0, max); larga();
+    if (!viva) scrollTo({ top: ate, behavior: "instant" });
+    else if (Math.abs(ate - de) > 1) { rolY = de; voo = { de, ate, dura: clamp(900 + Math.abs(ate - de) * .2, 1100, 2400) }; acorda(); }
+    el.tabIndex = -1; el.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const el = $(a.hash); if (el) { e.preventDefault(); voa(el); }
+  });
+  if (viva) {
+    addEventListener("wheel", e => {
+      if (raiz.classList.contains("carregando")) return e.preventDefault();
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const m = e.target.closest?.(".menu"); if (m && m.scrollHeight > m.clientHeight) return;
+      e.preventDefault();
+      if (voo || !desliza) { voo = null; rolY = posto = scrollY; alvo = rolY + veloc / MOLA; }
+      alvo = clamp(alvo + e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? vh * .9 : 1), 0, max); desliza = true; acorda();
+    }, { passive: false });
+    addEventListener("touchstart", larga, { passive: true });
+    addEventListener("keydown", e => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"].includes(e.key)) larga(); });
+  }
+  addEventListener("scroll", () => { if (!voo && !desliza) acorda(); }, { passive: true });
+  let largura = 0; const refaz = () => { guardado = new Map(); mede(); };
+  new ResizeObserver(refaz).observe(document.body); addEventListener("resize", () => { if (innerWidth !== largura) { largura = innerWidth; refaz(); } else { vh = innerHeight; max = raiz.scrollHeight - vh; } });
+  document.fonts.ready.then(refaz);
+})();

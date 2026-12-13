@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const raiz = document.documentElement;
 if (raiz.classList.contains("carregando")) Promise.all([
   ...$(".escrita").getAnimations({ subtree: true }).map(a => a.finished),
-  document.fonts.load("200 1em Montserrat"), $(".foto").decode()
+  document.fonts.load("200 1em Montserrat"), $(".vista").decode()
 ].map(p => p.catch(() => {}))).then(() => setTimeout(() => raiz.classList.remove("carregando"), 160));
 
 /* ---------- topo e menu ---------- */
