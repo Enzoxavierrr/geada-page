@@ -12,10 +12,35 @@ if (raiz.classList.contains("carregando")) Promise.all([
 const menu = $("#menu");
 menu.addEventListener("click", e => { if (e.target.closest("a")) menu.hidePopover(); });
 
-/* ---------- quartos ---------- */
-$$("details[data-quarto]").forEach(d => d.addEventListener("toggle", () => {
-  if (d.open) $$("[data-foto]").forEach(f => { f.classList.toggle("ativa", f.dataset.foto === d.dataset.quarto); });
+/* ---------- quartos ----------
+   Cada quarto tem uma galeria que corre de lado: dedo no celular, setinhas ou teclado no computador. */
+const quantas = $(".quantas"), setas = $$("[data-passa]"), galeria = () => $(".galeria.ativa");
+const pouco = matchMedia("(prefers-reduced-motion: reduce)");
+const naFoto = g => Math.round(g.scrollLeft / (g.clientWidth || 1));
+function contaFotos() {
+  const g = galeria(), n = g.children.length, i = naFoto(g), t = `${i + 1} de ${n}`;
+  if (quantas.textContent !== t) quantas.textContent = t;
+  setas.forEach(b => b.setAttribute("aria-disabled", b.dataset.passa < 0 ? i === 0 : i === n - 1));
+  if (perto) [i - 1, i, i + 1].forEach(k => { if (g.children[k]) g.children[k].loading = "eager"; });   // a vizinha já fica pronta
+  if (perto) $$(".galeria > :first-child").forEach(f => { f.loading = "eager"; });                      // e a primeira de cada quarto
+}
+let perto = false, indo = null;
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { perto = true; o.disconnect(); contaFotos(); } }, { rootMargin: "150% 0px" }).observe($(".fotos"));
+$$(".galeria").forEach(g => {
+  g.addEventListener("scroll", () => { if (g === galeria()) contaFotos(); }, { passive: true });
+  g.addEventListener("scrollend", () => { indo = null; });
+});
+setas.forEach(b => b.addEventListener("click", () => {
+  const g = galeria(), i = Math.min(g.children.length - 1, Math.max(0, (indo ?? naFoto(g)) + +b.dataset.passa));   // cliques seguidos somam
+  indo = i; g.scrollTo({ left: i * g.clientWidth, behavior: pouco.matches ? "instant" : "smooth" });
 }));
+$$("details[data-quarto]").forEach(d => d.addEventListener("toggle", () => {
+  if (!d.open) return;
+  $$("[data-foto]").forEach(f => { f.classList.toggle("ativa", f.dataset.foto === d.dataset.quarto); }); indo = null; contaFotos();
+}));
+contaFotos();
+// a foto do quarto começa a vir logo depois da abertura, bem antes de a pessoa chegar nela
+addEventListener("load", () => setTimeout(() => { galeria().firstElementChild.loading = "eager"; }, 2200));
 
 /* ---------- reserva ----------
    Cada dia é um número inteiro (dias desde 1970), para não depender de fuso nem de horário de verão. */

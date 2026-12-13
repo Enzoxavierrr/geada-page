@@ -53,12 +53,15 @@
   }
 
   /* ---------- as fotos das outras seções se abrem do mesmo jeito, e os títulos sobem ---------- */
-  const veus = $$(".veu").map(el => ({ el, foto: el.parentElement })), titulos = $$(".sobe:not(.legua .sobe)").map(el => ({ el }));
+  const veus = $$(".veu").map(el => ({ el, foto: el.parentElement })), correm = $$("[data-corre]").map(el => ({ el, quadro: el.parentElement })), titulos = $$(".sobe:not(.legua .sobe)").map(el => ({ el }));
   const links = $$(".menu a"), alvos = links.map(a => $(a.hash));
-  const topoDe = el => el.getBoundingClientRect().top + scrollY;
+  const topoDe = el => {                                       // dentro de uma cena presa, vale o lugar da seção
+    const p = el.closest(".preso"), r = el.getBoundingClientRect().top;
+    return p ? topoDe(p.parentElement) + r - p.getBoundingClientRect().top : r + scrollY;
+  };
   function mede() {
     vh = innerHeight; y = scrollY; max = raiz.scrollHeight - vh;
-    if (viva) { medeCena(); veus.forEach(v => { v.topo = topoDe(v.foto); v.antes = -1; }); titulos.forEach(t => { t.topo = topoDe(t.el); }); }
+    if (viva) { medeCena(); veus.forEach(v => { v.topo = topoDe(v.foto); v.antes = -1; }); correm.forEach(c => { c.topo = topoDe(c.quadro); c.alto = c.quadro.offsetHeight; }); titulos.forEach(t => { t.topo = topoDe(t.el); }); }
     tras = -1; passa();
   }
   let aqui = -1;
@@ -67,7 +70,11 @@
       passaCena();
       for (const v of veus) {
         const k = suave(fase(y + vh - v.topo, vh * (emPe ? .1 : .25), vh * (emPe ? .6 : .96))); if (k === v.antes) continue; v.antes = k;
-        v.el.style.transform = `translate${emPe ? "Y" : "X"}(${k * (!emPe && v.el.dataset.para === "tras" ? -101 : 101)}%)`;
+        const deitado = !emPe || v.el.classList.contains("meia");
+        v.el.style.transform = `translate${deitado ? "X" : "Y"}(${k * (deitado && v.el.dataset.para === "tras" ? -101 : 101)}%)`;
+      }
+      for (const c of correm) {                                  // a foto anda um pouco menos que a página
+        const k = clamp((y + vh - c.topo) / (vh + c.alto)); if (k !== c.antes) c.el.style.transform = `translateY(${-(c.antes = k) * 13.7}%)`;
       }
       for (const t of titulos) if (!t.foi && y + vh * .86 > t.topo) { t.foi = true; t.el.classList.add("chegou"); }
     }
@@ -112,10 +119,13 @@
       const m = e.target.closest?.(".menu"); if (m && m.scrollHeight > m.clientHeight) return;
       e.preventDefault();
       if (voo || !desliza) { voo = null; rolY = posto = scrollY; alvo = rolY + veloc / MOLA; }
-      alvo = clamp(alvo + e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? vh * .9 : 1), 0, max); desliza = true; acorda();
+      alvo = clamp(alvo + e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? vh * .9 : 1), 0, max); desliza = true;
+      acorda();
     }, { passive: false });
     addEventListener("touchstart", larga, { passive: true });
-    addEventListener("keydown", e => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"].includes(e.key)) larga(); });
+    addEventListener("keydown", e => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"].includes(e.key)) larga();
+    });
   }
   addEventListener("scroll", () => { if (!voo && !desliza) acorda(); }, { passive: true });
   let largura = 0; const refaz = () => { guardado = new Map(); mede(); };

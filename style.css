@@ -56,7 +56,7 @@ a { color: inherit; }
 .viva .chegou .sobe b, .viva .sobe.chegou b { transform: none; }
 
 /* as fotos das seções se abrem com o mesmo gesto da abertura */
-.veu { display: none; position: absolute; z-index: 2; inset: 0 -1px; background: var(--geada); will-change: transform; }
+.veu { display: none; pointer-events: none; position: absolute; z-index: 2; inset: 0 -1px; background: var(--geada); will-change: transform; }
 .viva .veu { display: block; }
 .fora { position: relative; overflow: clip; }
 .fora .veu { background: var(--araucaria); }
@@ -104,16 +104,40 @@ body:has(.menu:popover-open) .abre i:nth-child(3) { transform: rotate(-45deg); }
 .menu a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .menu > * + * { border-top: 1px solid #f6f9f926; }
 
-.legua h2, .quartos h2, .reserva h2, .contato h2 { font: 200 clamp(2.5rem, 6vw, 7rem)/1.04 var(--letra); letter-spacing: -.045em; max-width: 8em; }
+.legua h2, .quartos h2, .patio h2, .reserva h2, .contato h2 { font: 200 clamp(2.5rem, 6vw, 7rem)/1.04 var(--letra); letter-spacing: -.045em; max-width: 8em; }
 .legua h2 { max-width: none; font-size: clamp(2.5rem, 4.7vw, 5.6rem); }
 
 .apoio { color: var(--taipa); font-size: .9rem; }
 
-.quartos { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
-.fotos { display: grid; position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--nevoa); }
-/* as três fotos ficam empilhadas: a nova aparece por cima da anterior */
-.fotos img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: cover; visibility: hidden; opacity: 0; transition: opacity 0s .6s, visibility 0s .6s; }
-.fotos .ativa { z-index: 1; visibility: visible; opacity: 1; transition: opacity .6s; }
+.preso { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
+.fotos { display: grid; position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--nevoa); }
+/* uma galeria por quarto, empilhadas: a nova aparece por cima da anterior. Dentro dela as fotos correm de lado */
+.galeria { grid-area: 1 / 1; display: flex; min-width: 0; min-height: 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; visibility: hidden; opacity: 0; transition: opacity 0s .6s, visibility 0s .6s; }
+.galeria::-webkit-scrollbar { display: none; }
+.galeria.ativa { z-index: 1; visibility: visible; opacity: 1; transition: opacity .6s; }
+.galeria:focus-visible { outline-color: var(--geada); outline-offset: -8px; }
+.galeria img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; }
+.passa { position: absolute; z-index: 1; right: var(--m); bottom: var(--m); display: flex; background: var(--geada); border-radius: var(--raio-botao); }
+.quantas { align-self: center; min-width: 5em; padding: 0 4px 0 16px; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.passa button { width: 52px; height: 52px; padding: 14px; border: 0; border-radius: var(--raio-botao); background: none; color: inherit; cursor: pointer; transition: background-color .25s; }
+.passa button:hover:not([aria-disabled=true]) { background: var(--nevoa); }
+.passa button:focus-visible { outline-color: var(--araucaria); outline-offset: -4px; }
+.passa [aria-disabled=true] { cursor: default; }
+.passa [aria-disabled=true] svg { opacity: .28; }
+
+/* do lado de fora */
+.patio { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; padding-top: var(--m); }
+.diz { align-self: end; padding: clamp(56px, 9vw, 150px) var(--m) clamp(36px, 5vw, 80px); }
+.diz p { max-width: 24em; margin-top: 1.4em; }
+.quadro { position: relative; overflow: clip; background: var(--nevoa); }
+.quadro img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.viva .quadro img { height: 116%; will-change: transform; }
+.alto { grid-area: 1 / 2 / 3 / 3; height: 116svh; min-height: 620px; }
+.baixo { grid-area: 2 / 1; margin-right: var(--m); min-height: 46svh; }
+.largo { grid-column: 1 / -1; height: 82svh; min-height: 380px; margin-top: var(--m); }
+.veu.meia { right: 50%; }
+.veu.meia + .veu.meia { right: -1px; left: 50%; }
+
 .lista { align-self: center; padding: clamp(64px, 8vw, 130px) var(--m); }
 .lista h2 { margin-bottom: .55em; }
 details { border-top: 1px solid var(--ceu); interpolate-size: allow-keywords; }
@@ -135,7 +159,7 @@ details .botao { margin-top: 12px; }
 .mes button { width: 48px; height: 48px; padding: 12px; border: 0; border-radius: var(--raio-botao); background: none; color: inherit; cursor: pointer; }
 .mes button:hover:not(:disabled) { background: var(--nevoa); }
 .mes button:disabled { opacity: .3; cursor: default; }
-.mes svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.mes svg, .passa svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .semana, .dias { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
 .semana { padding: 8px 0; color: var(--taipa); font-size: .85rem; }
 .dias { row-gap: 4px; min-height: 356px; align-content: start; }
@@ -205,11 +229,17 @@ details .botao { margin-top: 12px; }
   .palco::before { inset: 0 0 var(--lado, 34svh); translate: 0 100%; }
   .carregando .lado h1 { translate: calc(50vw - 50% - var(--m) + .06em) calc(100px + 50% - 50svh); scale: .6; }
   .rodape nav a:last-child { margin-left: 0; }
-  .fim, .quartos, .reserva, .contato { grid-template-columns: 1fr; }
-  .quartos, .contato { min-height: 0; }
-  .fotos { position: relative; height: 105vw; }
+  .fim, .preso, .reserva, .contato { grid-template-columns: 1fr; }
+  .preso, .contato { min-height: 0; }
+  .fotos { position: relative; height: 118vw; }
+  .patio { grid-template-columns: 1fr; grid-template-rows: none; padding-top: 0; }
+  .diz { padding: 72px var(--m) 32px; }
+  .alto, .baixo, .largo { grid-area: auto; min-height: 0; margin: 0; }
+  .alto { height: 125vw; margin-left: var(--m); }
+  .baixo { height: 66vw; margin: var(--m) var(--m) 0 0; }
+  .largo { height: 78vw; margin-top: var(--m); }
   .casa { height: 105vw; min-height: 0; }
   .dias button { height: 48px; }
   .dias { min-height: 308px; }
 }
-@media (prefers-reduced-motion: reduce) { .nome { animation: none; } .lado h1, .lado p, .palco::before, .feito img, .menu, .abre i, .topo, .fotos img, details::details-content { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nome { animation: none; } .lado h1, .lado p, .palco::before, .feito img, .menu, .abre i, .topo, .galeria, details::details-content { transition: none; } }
