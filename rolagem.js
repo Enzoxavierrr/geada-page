@@ -6,33 +6,30 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
   const fase = (t, a, b) => clamp((t - a) / (b - a)), suave = k => k * k * (3 - 2 * k);
 
-  /* ---------- a cena da légua: a foto da abertura se abre e a pessoa anda pelo morro ---------- */
-  const chegada = $(".chegada"), palco = $(".palco"), lado = $(".lado"), campo = $(".vista"), morro = $(".morro");
+  /* ---------- a cena da légua: o nome se põe atrás do morro e a pessoa anda pela paisagem ---------- */
+  const chegada = $(".chegada"), palco = $(".palco"), lado = $(".lado"), frase = $(".lado p span"), campo = $(".vista"), morro = $(".morro");
   const conta = $(".conta"), numero = $(".numero"), rodas = $$(".numero i"), legua = $(".legua"), marco = $("#pousada");
   if (!viva) { marco.removeAttribute("id"); legua.id = "pousada"; }   // sem a cena, o link para no próprio texto
   const ALTO = .6664, FAIXA = .41962, CORTE = .21875;          // proporção da foto, onde começa o morro e o recorte da abertura
-  let y = 0, vh = 1, max = 0, curso = 1, fora = 0, A, B, fs = 0, emPe = false, tras = -1;
+  let y = 0, vh = 1, max = 0, curso = 1, fora = 0, cena, fs = 0, emPe = false, tras = -1;
 
   function medeCena() {
-    const L = palco.clientWidth, H = palco.offsetHeight, l = lado.offsetHeight;
+    const L = palco.clientWidth, H = palco.offsetHeight, larg = Math.max(L * 1.16, H / ALTO), sobra = larg - L - 2;
     emPe = lado.offsetWidth > L * .9; curso = chegada.offsetHeight - H; fora = H - legua.offsetTop;
-    const rl = emPe ? L : L / 2, rh = emPe ? lado.offsetTop : l;
-    const wa = Math.max(rh / ALTO, rl / (1 - CORTE));
-    A = { w: wa, x: -(CORTE * wa + (emPe ? .36 : .38) * ((1 - CORTE) * wa - rl)), y: -.5 * (wa * ALTO - rh) };
-    const wb = Math.max(L * 1.16, H / ALTO); B = { w: wb, sobra: wb - L - 2, y: -(wb * ALTO - H) * .3 };
-    const base = B.y + wb * ALTO * .457;                        // o pé do número fica atrás da copa das araucárias
+    cena = { larg, queda: H * .62, desce: -(larg * ALTO - H) * .3,          // o olhar corre de lado: de um ponto da paisagem até o outro
+      de: emPe ? -(CORTE * larg + .36 * ((1 - CORTE) * larg - L)) : -sobra, ate: emPe ? -sobra : 0 };
+    const base = cena.desce + larg * ALTO * .457;                        // o pé do número fica atrás da copa das araucárias
     fs = Math.min(L * (emPe ? .236 : .235), (base - 104) / .72);
-    campo.style.width = morro.style.width = wb + "px";
+    campo.style.width = morro.style.width = larg + "px";
     numero.style.fontSize = fs + "px"; numero.style.top = base - fs * .8585 + "px";
-    palco.style.setProperty("--lado", H - rh + "px");
   }
   function passaCena() {
     const p = clamp(y / curso); if (p === tras) return; tras = p;
-    const abre = suave(fase(p, 0, .3)), w = mix(A.w, B.w, abre), s = w / B.w;
-    const x = mix(A.x, -B.sobra * suave(fase(p, .14, .86)), abre), t = mix(A.y, B.y, abre);
-    campo.style.transform = `translate(${x}px, ${t}px) scale(${s})`;
-    morro.style.transform = `translate(${x}px, ${t + FAIXA * ALTO * w}px) scale(${s})`;
-    lado.style.transform = abre ? emPe ? `translateY(${abre * 100}%)` : `translateX(${abre * 100}%)` : "";
+    const abre = suave(fase(p, 0, .3)), x = mix(cena.de, cena.ate, suave(fase(p, .04, .86))), t = cena.desce * abre;
+    campo.style.transform = `translate(${x}px, ${t}px)`;
+    morro.style.transform = `translate(${x}px, ${t + FAIXA * ALTO * cena.larg}px)`;
+    lado.style.transform = abre ? `translateY(${abre * cena.queda}px)` : ""; lado.style.opacity = abre ? 1 - fase(abre, .5, .95) : "";
+    frase.style.opacity = abre ? 1 - fase(abre, 0, .13) : "";              // some antes de chegar nas copas; só o nome passa atrás delas
     lado.style.visibility = abre === 1 ? "hidden" : "";
     const nasce = suave(fase(p, .22, .46)), anda = fase(p, .34, .8);
     cem = Math.round(66 * (1 - (1 - anda) ** 1.5));

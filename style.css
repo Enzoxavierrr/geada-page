@@ -6,7 +6,7 @@
   --ceu: #a9c2cf;
   --serra: #6f93ab;
   --capim: #d9b25f;
-  --araucaria: #24312a;
+  --araucaria: #24312a; --noite: #151e19;
   --taipa: #5a6761;
   --mata: #3b4c43;
   --telha: #9c4a32;
@@ -27,19 +27,19 @@ h1, h2 { text-wrap: balance; } p { text-wrap: pretty; }
 img { display: block; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-/* tela dividida: foto de um lado, nome do outro. Sem movimento, a légua vem logo abaixo */
+/* a paisagem toma a tela inteira e o nome fica solto no céu. Sem movimento, a légua vem logo abaixo */
 .palco { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--geada); overflow: clip; }
-.vista { grid-area: 1 / 1; width: 100%; height: 100svh; min-height: 540px; object-fit: cover; object-position: 50% 50%; background: var(--serra); }
+.vista { grid-area: 1 / 1 / 2 / -1; width: 100%; height: 100svh; min-height: 540px; object-fit: cover; object-position: 100% 0; background: var(--serra); }
 .conta, .morro { display: none; }
 .legua { grid-column: 1 / -1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 1em 6vw; align-items: end; padding: clamp(32px, 6svh, 64px) var(--m); background: var(--geada); }
 .legua p { max-width: 27em; padding-bottom: .5em; }
 
-/* com movimento: o palco fica preso enquanto a foto se abre e a distância corre */
+/* com movimento: o palco fica preso, o nome se põe atrás do morro e a distância nasce de lá */
 .viva .chegada { position: relative; --curso: 260svh; height: calc(100lvh + var(--curso)); }
 .viva .palco { position: sticky; top: 0; display: block; height: 100lvh; min-height: 540px; background: var(--serra); }
 .viva .vista, .viva .morro { position: absolute; display: block; left: 0; top: 0; height: auto; min-height: 0; max-width: none; transform-origin: 0 0; will-change: transform; background: none; }
-.viva .lado { position: absolute; z-index: 3; right: 0; top: 0; width: 50%; height: 100svh; min-height: 540px; background: var(--geada); will-change: transform; }
-.viva .conta { display: block; position: absolute; inset: 0; color: var(--geada); will-change: transform; opacity: 0; }
+.viva .lado { --t: max(78px, 12svh); position: absolute; z-index: 0; right: 0; top: 0; width: 50%; height: 100svh; min-height: 540px; will-change: transform; transition: z-index 0s 1.2s; }
+.viva .conta { display: block; position: absolute; z-index: 0; inset: 0; color: var(--geada); will-change: transform; opacity: 0; }
 .viva .morro { z-index: 1; }
 .numero { position: absolute; left: 0; right: 0; display: flex; justify-content: center; font-weight: 200; line-height: 1; }
 .numero b { width: .63em; height: 1em; overflow: clip; font-weight: inherit; text-align: center; -webkit-mask: linear-gradient(#0000 .02em, #000 .15em .87em, #0000 .99em); mask: linear-gradient(#0000 .02em, #000 .15em .87em, #0000 .99em); }
@@ -61,20 +61,22 @@ a { color: inherit; }
 .fora { position: relative; overflow: clip; }
 .fora .veu { background: var(--araucaria); }
 
-.lado { grid-area: 1 / 2; position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3.4svh, 40px); padding: 90px var(--m) 40px; }
-.lado h1 { position: relative; align-self: flex-start; transition: translate 1.15s var(--abre), scale 1.15s var(--abre); font-size: min(10vw, 22svh); font-weight: 200; line-height: 1; letter-spacing: -.045em; margin-left: -.06em; }
+.lado { --t: 84px; grid-area: 1 / 2; position: relative; z-index: 3; color: var(--noite); display: flex; flex-direction: column; gap: clamp(20px, 3.4svh, 40px); padding: var(--t) var(--m) 40px; }
+.lado h1 { position: relative; align-self: flex-start; transition: translate 1.15s var(--abre), scale 1.15s var(--abre); font-size: min(10vw, 19svh); font-weight: 200; line-height: 1; letter-spacing: -.045em; margin-left: -.06em; }
 .lado h1 span { display: block; }
+.lado p span { display: block; will-change: opacity; }
 .lado p { transition: opacity .7s .55s; max-width: 19em; font-size: clamp(1.05rem, 1.5vw, 1.6rem); line-height: 1.45; }
 
 /* carregamento: o nome é escrito a caneta, menor, no meio da tela.
    Depois cresce, desliza para o lugar e empurra o branco que cobre a foto. */
-.escrita { display: none; position: absolute; left: 0; top: 0; width: 4.2em; height: 2em; overflow: visible; fill: none; stroke: var(--araucaria); stroke-width: 32; }
+.escrita { display: none; position: absolute; left: 0; top: 0; width: 4.2em; height: 2em; overflow: visible; fill: none; stroke: var(--noite); stroke-width: 32; }
 .escrita path { stroke-dasharray: 1 1.2; stroke-dashoffset: 1.02; animation: escreve cubic-bezier(.35, 0, .55, 1) both; }
 @keyframes escreve { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
 .carregando .escrita { display: block; }
-.palco::before { content: ""; position: absolute; z-index: 2; inset: 0 50% 0 0; background: var(--geada); translate: 100% 0; visibility: hidden; transition: translate 1.15s var(--abre), visibility 0s 1.15s; }
+.palco::before { content: ""; position: absolute; z-index: 2; inset: 0; background: var(--geada); translate: 100% 0; visibility: hidden; transition: translate 1.15s var(--abre), visibility 0s 1.15s; }
 .carregando .palco::before { translate: 0 0; visibility: visible; transition: none; }
-.carregando .lado h1 { translate: calc(-50% - var(--m) + .06em) 0; scale: .42; color: transparent; transition: none; }
+.carregando .lado { z-index: 3; transition: none; }
+.carregando .lado h1 { translate: calc(-50% - var(--m) + .06em) calc(50svh - var(--t) - 1em); scale: .42; color: transparent; transition: none; }
 .carregando .lado p { opacity: 0; transition: none; }
 .carregando .topo { opacity: 0; visibility: hidden; transition: none; }
 
@@ -223,14 +225,14 @@ details .botao { margin-top: 12px; }
 @media (max-aspect-ratio: 4/5) {
   :root { --canto: var(--m); }
   .palco, .legua { grid-template-columns: 1fr; }
-  .vista { height: 62svh; min-height: 0; }
-  .lado { grid-area: 2 / 1; }
+  .vista { grid-area: 1 / 1; object-position: 44% 0; }
+  .lado { grid-area: 1 / 1; }
   .viva .chegada { --curso: 210svh; }
-  .viva .lado { top: auto; bottom: calc(100lvh - 100svh); width: 100%; height: auto; min-height: 0; box-shadow: 0 100lvh 0 100lvh var(--geada); }
-  .lado { gap: 16px; padding: 32px var(--m) 36px; }
-  .lado h1 { font-size: min(19vw, 13svh); }
-  .palco::before { inset: 0 0 var(--lado, 34svh); translate: 0 100%; }
-  .carregando .lado h1 { translate: calc(50vw - 50% - var(--m) + .06em) calc(100px + 50% - 50svh); scale: .6; }
+  .viva .lado { width: 100%; }
+  .lado { gap: 16px; }
+  .lado h1 { font-size: min(19vw, 9.5svh); }
+  .palco::before { translate: 0 100%; }
+  .carregando .lado h1 { translate: calc(50vw - 50% - var(--m) + .06em) calc(50svh - var(--t) - 1em); scale: .6; }
   .rodape nav a:last-child { margin-left: 0; }
   .fim, .preso, .reserva, .contato { grid-template-columns: 1fr; }
   .preso, .contato { min-height: 0; }
