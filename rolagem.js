@@ -83,6 +83,31 @@
   }
   let guardado = new Map(); const topos = a => { let t = guardado.get(a); if (t === undefined) guardado.set(a, t = topoDe(a)); return t; };
 
+  /* ---------- parada nos quartos ----------
+     Na primeira vez que a pessoa chega descendo, a tela segura até a foto carregar e abrir: 1 s, ou no máximo 2,2 s
+     em internet lenta. Links do menu passam direto, e depois disso a seção nunca mais segura. */
+  const quartos = $(".quartos"), SEGURA = 1000, LIMITE = 2200, TECLAS = ["ArrowDown", "PageDown", "End", " "];
+  let parou = 0, passou = !viva, modo = "", yAntes = 0, resto = 0, ultimo = 0, quando = 0;
+  const folga = () => quartos.offsetHeight - quartos.firstElementChild.offsetHeight;   // quanto a seção fica presa
+  const pronta = () => { const f = $(".galeria.ativa").firstElementChild; return f.complete && f.naturalWidth > 0; };
+  const barra = e => { if (e.cancelable) e.preventDefault(); };
+  function solta() {
+    parou = 0; passou = true; resto = performance.now() + 500;
+    raiz.style.overflow = ""; removeEventListener("touchmove", barra);
+  }
+  function vigia() {
+    if (passou) return;
+    const topo = topos(quartos), agora = performance.now();
+    if (parou) {
+      if (y > topo + folga()) { larga(); scrollTo({ top: topo + folga() * .5, behavior: "instant" }); }
+      if (agora - parou > LIMITE || agora - parou > SEGURA && pronta()) solta();
+    } else if (!voo && modo && yAntes < topo && y >= topo) {
+      parou = agora;
+      if (modo === "dedo") { raiz.style.overflow = "hidden"; addEventListener("touchmove", barra, { passive: false }); }
+    }
+    yAntes = y;
+  }
+
   /* ---------- rolagem ---------- */
   const MOLA = 8; let rolY = 0, veloc = 0, alvo = 0, posto = 0, desliza = false, voo = null, id = 0, antes = 0;
   const larga = () => { voo = null; desliza = false; veloc = 0; };
@@ -91,15 +116,15 @@
     id = 0; const dt = Math.min(.05, antes ? (agora - antes) / 1000 : 1 / 60); antes = agora;
     if (voo) {
       voo.t0 ??= agora; const k = Math.min(1, (agora - voo.t0) / voo.dura), e = k ** 3 * (k * (k * 6 - 15) + 10), a = rolY;
-      rolY = mix(voo.de, voo.ate, e); veloc = (rolY - a) / dt; poe(); if (k === 1) larga();
+      rolY = mix(voo.de, voo.ate, e); veloc = (rolY - a) / dt; poe(); if (k === 1) { if (voo.ate === Math.min(max, topos(quartos))) passou = true; larga(); }
     } else if (desliza && Math.abs(scrollY - posto) < 4) {     // mola sem balanço: arranca, acompanha e pousa devagar
       const falta = rolY - alvo, q = (veloc + MOLA * falta) * dt, solta = Math.exp(-MOLA * dt);
       rolY = alvo + (falta + q) * solta; veloc = (veloc - MOLA * q) * solta;
       if (Math.abs(alvo - rolY) < .3 && Math.abs(veloc) < 6) { rolY = alvo; larga(); }
       poe();
     } else larga();                                             // barra, teclado ou dedo: manda quem rolou
-    y = scrollY; passa(); const girando = viva && gira(dt);
-    if (voo || desliza || girando) acorda(); else antes = 0;
+    y = scrollY; passa(); vigia(); const girando = viva && gira(dt);
+    if (voo || desliza || girando || parou) acorda(); else antes = 0;
   }
   const acorda = () => { id ||= requestAnimationFrame(quadro); };
   function voa(el) {
@@ -117,13 +142,19 @@
       if (raiz.classList.contains("carregando")) return e.preventDefault();
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const m = e.target.closest?.(".menu"); if (m && m.scrollHeight > m.clientHeight) return;
-      e.preventDefault();
+      e.preventDefault(); modo = "roda";
+      const agora = performance.now(), forca = Math.abs(e.deltaY), embalo = agora < resto && agora - quando < 120 && forca <= ultimo * 1.2 && !(forca === ultimo && forca > 50);
+      ultimo = forca; quando = agora;
+      if (parou || embalo) return;                              // o embalo do mesmo gesto não atravessa a seção
       if (voo || !desliza) { voo = null; rolY = posto = scrollY; alvo = rolY + veloc / MOLA; }
       alvo = clamp(alvo + e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? vh * .9 : 1), 0, max); desliza = true;
+      if (!passou && scrollY < topos(quartos)) alvo = Math.min(alvo, topos(quartos) + folga() * .25);   // pousa na seção, não depois dela
       acorda();
     }, { passive: false });
-    addEventListener("touchstart", larga, { passive: true });
+    addEventListener("touchstart", () => { modo = "dedo"; larga(); }, { passive: true });
     addEventListener("keydown", e => {
+      if (parou && TECLAS.includes(e.key) && !e.target.closest("button, a, summary, input, select")) return e.preventDefault();
+      modo = TECLAS.includes(e.key) ? "tecla" : "";
       if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"].includes(e.key)) larga();
     });
   }

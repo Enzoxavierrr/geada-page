@@ -110,6 +110,9 @@ body:has(.menu:popover-open) .abre i:nth-child(3) { transform: rotate(-45deg); }
 .apoio { color: var(--taipa); font-size: .9rem; }
 
 .preso { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
+/* a seção fica presa por um trecho da rolagem, para ninguém passar batido (a parada de 1 s está em rolagem.js) */
+.viva .preso { position: sticky; top: 0; }
+.viva .quartos::after { content: ""; display: block; height: 45svh; }
 .fotos { display: grid; position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--nevoa); }
 /* uma galeria por quarto, empilhadas: a nova aparece por cima da anterior. Dentro dela as fotos correm de lado */
 .galeria { grid-area: 1 / 1; display: flex; min-width: 0; min-height: 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; visibility: hidden; opacity: 0; transition: opacity 0s .6s, visibility 0s .6s; }
