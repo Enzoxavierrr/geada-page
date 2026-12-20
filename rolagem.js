@@ -83,7 +83,7 @@
   /* ---------- parada nos quartos ----------
      Na primeira vez que a pessoa chega descendo, a tela segura até a foto carregar e abrir: 1 s, ou no máximo 2,2 s
      em internet lenta. Links do menu passam direto, e depois disso a seção nunca mais segura. */
-  const quartos = $(".quartos"), SEGURA = 1000, LIMITE = 2200, TECLAS = ["ArrowDown", "PageDown", "End", " "];
+  const quartos = $(".quartos"), SEGURA = 1000, LIMITE = 2200, DESCE = ["ArrowDown", "PageDown", " "];
   let parou = 0, passou = !viva, modo = "", yAntes = 0, resto = 0, ultimo = 0, quando = 0;
   const folga = () => quartos.offsetHeight - quartos.firstElementChild.offsetHeight;   // quanto a seção fica presa
   const pronta = () => { const f = $(".galeria.ativa").firstElementChild; return f.complete && f.naturalWidth > 0; };
@@ -98,7 +98,7 @@
     if (parou) {
       if (y > topo + folga()) { larga(); scrollTo({ top: topo + folga() * .5, behavior: "instant" }); }
       if (agora - parou > LIMITE || agora - parou > SEGURA && pronta()) solta();
-    } else if (!voo && modo && yAntes < topo && y >= topo) {
+    } else if (!voo && modo && yAntes < topo && y >= topo && y - yAntes < vh) {   // salto grande (busca, End, barra) não é chegada
       parou = agora;
       if (modo === "dedo") { raiz.style.overflow = "hidden"; addEventListener("touchmove", barra, { passive: false }); }
     }
@@ -149,9 +149,12 @@
       acorda();
     }, { passive: false });
     addEventListener("touchstart", () => { modo = "dedo"; larga(); }, { passive: true });
+    addEventListener("mousedown", () => { modo = ""; });         // arrastar a barra lateral não segura
     addEventListener("keydown", e => {
-      if (parou && TECLAS.includes(e.key) && !e.target.closest("button, a, summary, input, select")) return e.preventDefault();
-      modo = TECLAS.includes(e.key) ? "tecla" : "";
+      const desce = DESCE.includes(e.key) && !e.metaKey && !e.ctrlKey && !e.shiftKey;
+      if (parou && desce && !e.target.closest("button, a, summary, input, select")) return e.preventDefault();
+      if (parou && !desce) solta();                              // End, Home ou Tab: a pessoa sabe aonde quer ir
+      modo = desce ? "tecla" : "";
       if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"].includes(e.key)) larga();
     });
   }
